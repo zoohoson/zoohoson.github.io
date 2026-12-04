@@ -72,9 +72,10 @@ defaults:
 
 kramdown:
   footnote_backlink: '&#x21a9;&#xfe0e;'
-  # 수식: `math_engine: mathjax`를 켜면 Hydejack이 MathJax(약 770KB)를 모든 페이지에서 로드한다.
-  # 수식 글이 생길 때 KaTeX 서버 렌더링(kramdown-math-katex, node 필요) 또는 MathJax 중 결정
-  # math_engine:       mathjax
+  # 수식: KaTeX 서버 렌더링(kramdown-math-katex). 빌드 때 HTML로 변환, 브라우저 JS 불필요
+  # CSS·글꼴은 assets/bower_components/katex/dist(KaTeX 0.17.0, 렌더러 버전과 일치)
+  math_engine:       katex
+  math_engine_opts:  {}
 
 hydejack:
   post_addons:       [about, related, random, comments]
