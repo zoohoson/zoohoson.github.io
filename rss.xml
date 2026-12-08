@@ -19,7 +19,9 @@ sitemap: false
       <link>{{ post.url | absolute_url }}</link>
       <guid isPermaLink="true">{{ post.url | absolute_url }}</guid>
       <pubDate>{{ post.date | date_to_rfc822 }}</pubDate>
-      <description>{{ post.content | xml_escape }}</description>
+      {%- capture abs_src %}src="{{ site.url }}/{% endcapture %}
+      {%- capture abs_href %}href="{{ site.url }}/{% endcapture %}
+      <description>{{ post.content | replace: 'src="/', abs_src | replace: 'href="/', abs_href | xml_escape }}</description>
       {%- for cat in post.categories %}
       <category>{{ cat | xml_escape }}</category>
       {%- endfor %}
