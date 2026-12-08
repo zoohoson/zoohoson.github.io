@@ -124,6 +124,9 @@ bundle exec jekyll serve                             # http://127.0.0.1:4000, �
 ## 4. 운영 메모
 
 - 검색: tipuesearch(`/search/`). 인덱스는 빌드 시 공개 글로 생성, 스크립트는 검색 페이지에서만 로드
+- 피드
+  - `/feed.xml`: Atom(jekyll-feed), 일반 피드 리더용
+  - `/rss.xml`: RSS 2.0(`rss.xml` 템플릿, 최근 30편 전문, 상대 경로 → 절대 URL), 네이버 서치어드바이저 제출용(Atom은 형식 오류로 거부됨)
 - 댓글: Disqus(`zooho`), identifier는 v6와 같은 `page.id`
 - 분석: GA4 `G-4QJJTRVPXK`. push-state 페이지 전환은 GA4 향상된 측정(브라우저 기록 이벤트)으로 수집
 - 테마 덮어쓰기(Hydejack 업그레이드 시 gem 원본과 비교 필요)
