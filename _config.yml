@@ -60,6 +60,10 @@ defaults:
     values:
       sitemap:       false
   - scope:
+      path:          naver3f51ee1b996c2b30b2c20a7941a01095.html
+    values:
+      sitemap:       false
+  - scope:
       type:          featured_categories
     values:
       seo:
