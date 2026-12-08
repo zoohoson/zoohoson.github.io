@@ -35,12 +35,20 @@ HOLOG (https://zoohoson.github.io)
 ## 2. 로컬 실행
 
 ```bash
-cd ~/pjt/techlog/zoohoson.github.io
-export PATH="/opt/homebrew/opt/ruby@3.4/bin:$PATH"   # 최초: brew install ruby@3.4 node
-bundle config set --local path vendor/bundle         # 최초 1회
-bundle install
-bundle exec jekyll serve                             # http://127.0.0.1:4000, 초안 포함 시 --drafts
+~/pjt/techlog/zoohoson.github.io/tools/preview.sh    # 초안 포함 미리보기, 브라우저 자동 열림
 ```
+
+- 주소: http://127.0.0.1:4000, 파일 저장 시 자동 새로고침(livereload), 종료는 Ctrl+C
+- 옵션: `PORT=4001`(포트 변경), `NO_OPEN=1`(브라우저 자동 열기 끔)
+- 최초 1회 준비
+
+  ```bash
+  brew install ruby@3.4 node
+  cd ~/pjt/techlog/zoohoson.github.io
+  export PATH="/opt/homebrew/opt/ruby@3.4/bin:$PATH"
+  bundle config set --local path vendor/bundle
+  bundle install
+  ```
 
 - Ruby: Homebrew `ruby@3.4`(CI와 같은 버전 유지). 시스템 Ruby 2.6 사용 불가
 - node: 수식(KaTeX) 빌드용 JS 런타임. CI 러너에는 기본 포함
@@ -58,7 +66,8 @@ bundle exec jekyll serve                             # http://127.0.0.1:4000, �
 
 - 파일: `_posts/` 아래 `YYYY-MM-DD-<slug>.md`
   - 폴더는 URL과 무관. 관례: `dlog/<태그>/`, `book/`, `article/<연도>/`
-  - 초안: `_drafts/`
+  - 초안: `_drafts/<slug>.md`(날짜 없음), 검토·배포 절차는 §3.5
+  - 옛 메모(2021~2023 초안 10개): `_notes/`(빌드·미리보기 대상 아님)
 - slug: 영문 소문자·하이픈·키워드 조합(예: `lora-paper-review`, `boj-1753-dijkstra`). 게시 후 변경 금지, 불가피하면 `redirect_from`
 - 비공개: `published: false`
 - 이미지: `assets/<카테고리>/<연도>/`, 의미 있는 파일명 + alt
@@ -121,6 +130,20 @@ bundle exec jekyll serve                             # http://127.0.0.1:4000, �
 - 본문 구성: 문제 요약·링크 → 접근 → 시간복잡도 → 코드 → 틀린 시도·반례 → 관련 문제
 - 문제 원문 전재 금지 → 요약 + 원문 링크
 
+### 3.5 검토·배포 절차
+
+- 배포 = `master` 브랜치를 origin에 push(Actions 자동 실행). 로컬 커밋, 다른 브랜치 push는 배포 아님
+- 초안(`_drafts/`)은 CI 빌드에서 제외 → push해도 사이트에 미노출. 단 저장소가 public이라 원문은 GitHub에 공개 → 검토 전 초안은 커밋 안 함
+- 순서
+  1. 작성: `_drafts/<slug>.md`, 이미지는 `assets/doc/<연도>/`
+  2. 검토: `tools/preview.sh` → 홈 최상단 또는 `/doc/<오늘 날짜>/<slug>/`
+  3. 수정 반복(저장 시 자동 새로고침)
+  4. 게시 확정: `_posts/<폴더>/YYYY-MM-DD-<slug>.md`로 이동(날짜 = 게시일)
+  5. 점검: §2 푸시 전 점검 명령(production 빌드 + html-proofer)
+  6. 배포: 커밋 → `git push origin master` → `gh run list --repo zoohoson/zoohoson.github.io`로 성공 확인
+  7. 색인 요청: README §5.5
+- 시리즈 허브 글의 링크는 해당 편 게시 후 추가(미게시 글 링크는 html-proofer 실패 원인)
+
 ## 4. 운영 메모
 
 - 검색: tipuesearch(`/search/`). 인덱스는 빌드 시 공개 글로 생성, 스크립트는 검색 페이지에서만 로드
@@ -137,7 +160,6 @@ bundle exec jekyll serve                             # http://127.0.0.1:4000, �
   | `_includes/body/sidebar-sticky.html` | v6 사이드바 배치: 메뉴 → 검색창 → 프로필 → 소개 → 소셜 |
   | `_includes/body/analytics.html` | 원본은 UA 전용 → GA4 |
   | `_includes/my-comments.html` | Disqus identifier를 v6 값(`page.id`)으로 유지 |
-  | `_includes/my-head.html` | 네이버 서치어드바이저 meta |
   | `_layouts/list.html` | 글 0건 태그에서 전체 글이 나오는 문제 수정 |
   | `_sass/my-inline.scss` | v6 사이드바 모양: 왼쪽 정렬, 메뉴 구분선, 하위 메뉴, 흰 검색창, 제목 장식선·링크 밑줄 제거 |
   | `assets/bower_components/katex/dist/` | KaTeX CSS·글꼴을 렌더러 버전(0.17.0)에 맞춤 |
@@ -159,8 +181,8 @@ bundle exec jekyll serve                             # http://127.0.0.1:4000, �
 | 언어·분석 | `<html lang="ko">`, GA4 1회 삽입 |
 | 품질 신호 | 뉴스 전재 113건 비공개, 중복 URL 제거. 사이트 단위 품질 신호 때문에 재공개 금지 |
 | 성능 | 검색 인덱스·jQuery는 검색 페이지에서만 로드, 수식은 서버 렌더링 |
-| 소유 확인 | Google(HTML 파일), 네이버(meta + HTML 파일) |
-| 남은 일 | Search Console·네이버 사이트맵 재제출, Bing 등록(절차: `~/pjt/techlog/todo.md` §2.1) |
+| 소유 확인 | Google(HTML 파일 `googled66…`), 네이버(HTML 파일 `naver3f51…`, 2026-12-09 재등록) |
+| 제출 현황 | 네이버: 사이트맵·RSS(`/rss.xml`) 제출 완료(2026-12-09) / Search Console: 사이트맵 재제출, Bing 등록(절차: `~/pjt/techlog/todo.md` §2.1) |
 
 ### 5.3 쓰기 전: 주제·키워드
 

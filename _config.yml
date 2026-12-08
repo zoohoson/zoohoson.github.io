@@ -128,6 +128,7 @@ exclude:
   - .bundle
   - .jekyll-cache
   - .sass-cache
+  - tools          # 로컬 스크립트(미리보기 등)
   # 비공개 전환한 기사 스크랩(_posts/article, published: false)의 이미지. 파일은 저장소에 남기고 배포에서만 제외
   - "assets/img/2[0-9][0-9][0-9][0-9][0-9]*"
 
